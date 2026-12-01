@@ -1,41 +1,48 @@
-# Phân tích nhanh: nhật ký quẹt thẻ
+# Phân tích nhật ký quẹt thẻ Viettel Tower
 
-## Input / Output và các ca dễ sai
+## Chương trình nhận gì và trả về gì?
 
-| Chức năng | Input → output | Xử lý ca lỗi |
-|---|---|---|
-| Xem lượt mới nhất | `k` → tối đa `k` dòng `<i>. <HH:MM> | <mã thẻ>`, mới nhất trước. `k` lớn hơn nhật ký thì in hết. | `k` không phải số nguyên dương: `Lỗi: Số lượt phải là số nguyên dương`. |
-| Ghi lượt | Mã thẻ, giờ `HH:MM` → thêm lượt ở cuối, in giờ và tổng số lượt. | Mã sai: `Lỗi: Mã thẻ phải gồm VT và 4 chữ số`. Giờ sai: `Lỗi: Giờ quẹt phải có dạng HH:MM từ 00:00 đến 23:59`. Giờ lùi: `Lỗi: Giờ quẹt không được sớm hơn lượt trước (<HH:MM>)`. Lỗi thì nhật ký giữ nguyên; giờ bằng lượt trước vẫn được. |
-| Tra cứu thẻ | Mã thẻ → số lượt, không phân biệt chữ hoa/thường; không có thì kết quả 0. | Menu phụ sai: `Lựa chọn không hợp lệ.` |
-| Giờ đông nhất | Không cần input → giờ có nhiều lượt nhất và số lượt; hòa thì lấy giờ sớm hơn. Nhật ký rỗng trả `(None, 0)`. | Dùng đúng 24 bộ đếm, không phình theo số lượt. |
-| Benchmark | `n = 20.000, 40.000, 80.000` → thời gian trung bình (ms) và tỉ lệ so với cỡ trước. | Menu chính sai: `Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.` |
-| Thoát | Chọn `5` → `Đã lưu nhật ký. Tạm biệt!` | — |
+Nhật ký được tạo từ `make_logs()`, gồm 8 lượt mẫu theo thứ tự thời gian. Hàm này trả về bản sao, nên những lượt thêm trong lúc chạy không làm thay đổi dữ liệu mẫu ban đầu.
 
-Giờ phải đúng dạng hai chữ số `HH:MM`: ` 08:05` hợp lệ; `7:05`, `24:00`, `08:60`, `08-30` thì không. `make_logs()` trả bản sao nên nhật ký của phiên không làm đổi dữ liệu mẫu.
+| Chức năng | Input và kết quả |
+|---|---|
+| Xem lượt gần nhất | Nhập `k` là số nguyên dương. Chương trình in tối đa `k` lượt theo dạng `<i>. <HH:MM> | <mã thẻ>`, lượt mới nhất nằm trên cùng. Nếu `k` lớn hơn số lượt đang có thì in hết. |
+| Ghi lượt mới | Nhập mã thẻ và giờ `HH:MM`. Khi hợp lệ, lượt được thêm vào cuối nhật ký và chương trình báo giờ cùng tổng số lượt. Mã được chuẩn hóa thành chữ hoa. |
+| Đếm lượt theo thẻ | Nhập mã thẻ; kết quả không phân biệt chữ hoa/thường. Nếu chưa có lượt nào của thẻ đó, kết quả là 0. |
+| Tìm giờ đông nhất | Không cần nhập thêm. Trả giờ có nhiều lượt nhất và số lượt; nếu hòa thì chọn giờ sớm hơn. Nhật ký rỗng trả `(None, 0)`. |
+| Đo hiệu năng | Chạy hai phép tra cứu trên dữ liệu giả lập với `n = 20.000`, `40.000`, `80.000`; in thời gian trung bình và tỉ lệ so với cỡ trước. |
+| Thoát | Chọn `5`; chương trình in `Đã lưu nhật ký. Tạm biệt!` rồi dừng. |
 
-## Luồng chương trình
+Một vài dữ liệu sai cần để ý:
 
-Tạo nhật ký mẫu → lặp menu → xem, thêm, tra cứu hoặc đo theo lựa chọn. Khi thêm, kiểm tra mã và giờ, rồi mới kiểm tra giờ có bị lùi; chỉ ghi sau khi mọi thứ hợp lệ. Chọn `5` thì in lời chào và dừng, còn lựa chọn sai thì báo rồi quay lại menu.
+- Giờ chỉ nhận đúng hai chữ số, dấu `:` rồi hai chữ số phút. Chẳng hạn `08:05` hợp lệ, còn `7:05`, `24:00`, `08:60`, `08-30` thì không. Khi sai, chương trình báo: `Lỗi: Giờ quẹt phải có dạng HH:MM từ 00:00 đến 23:59`.
+- Mã thẻ phải gồm `VT` và bốn chữ số. Mã sai báo: `Lỗi: Mã thẻ phải gồm VT và 4 chữ số`.
+- Giờ mới không được sớm hơn lượt cuối. Nếu vi phạm, thông báo kèm giờ của lượt trước; nếu nhập đúng giờ đó thì vẫn ghi được. Các lỗi khi thêm lượt không làm nhật ký bị thay đổi.
+- `k` không phải số nguyên dương thì báo `Lỗi: Số lượt phải là số nguyên dương`. Chọn sai ở menu phụ báo `Lựa chọn không hợp lệ.`; ở menu chính báo `Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.`. Sau thông báo, chương trình vẫn tiếp tục chạy.
 
-## Big-O
+## Luồng xử lý
 
-Với `n` là số lượt trong nhật ký, `k` là số lượt cần xem:
+Đầu tiên, chương trình lấy bản sao nhật ký mẫu rồi lặp menu cho đến khi người dùng chọn thoát. Với thao tác ghi, mã thẻ và giờ được kiểm tra trước; giờ cũng được so với lượt cuối. Chỉ khi mọi điều kiện đều đúng thì lượt mới được thêm. Tra cứu giờ đông nhất dùng 24 bộ đếm cố định, còn chức năng đo tạo dữ liệu giả lập trước rồi mới tính thời gian tra cứu.
+
+## Độ phức tạp
+
+Gọi `n` là số lượt trong nhật ký, `k` là số lượt cần xem:
 
 | Thao tác | Thời gian | Bộ nhớ phụ |
 |---|---:|---:|
-| Xem `k` lượt | `O(min(n, k))` | `O(min(n, k))` |
-| Ghi một lượt | `O(1)` trung bình (append amortized) | `O(1)` |
-| Đếm lượt một thẻ | `O(n)` | `O(1)` |
-| Tìm giờ đông nhất | `O(n)` | `O(1)` — cố định 24 bộ đếm |
+| Xem `k` lượt gần nhất | `O(min(n, k))` | `O(min(n, k))` |
+| Ghi một lượt | `O(1)` trung bình; thêm vào cuối list là amortized `O(1)` | `O(1)` |
+| Đếm lượt của một thẻ | `O(n)` | `O(1)` |
+| Tìm giờ đông nhất | `O(n)` | `O(1)` — chỉ dùng 24 bộ đếm |
 
-## Đo thử trên máy
+## Đo thử
 
-Python **3.13.13**, `timeit`, trung bình 10 lần gọi. Kết quả có thể lệch đôi chút tùy máy.
+Đo bằng `timeit` trên Python **3.13.13**, lấy trung bình 10 lần gọi cho mỗi kích thước. Đây là số đo trên máy hiện tại, nên máy khác có thể cho kết quả hơi khác.
 
-| n | Đếm thẻ (ms) | Giờ đông nhất (ms) |
+| n | Đếm lượt một thẻ (ms) | Tìm giờ đông nhất (ms) |
 |---:|---:|---:|
 | 20.000 | 0.78 | 0.90 |
 | 40.000 | 1.46 (x1.9) | 1.72 (x1.9) |
 | 80.000 | 2.75 (x1.9) | 3.36 (x1.9) |
 
-N tăng gấp đôi thì thời gian gần gấp đôi, khá khớp với `O(n)`. Không nên kết luận chỉ từ một lượt đo: tải máy và sai số có thể làm lệch kết quả. Đo lặp ở vài kích thước cho thấy xu hướng rõ hơn, dù benchmark trên máy thật vẫn là quan trọng nhất.
+Khi số lượt tăng gấp đôi, thời gian cũng tăng gần gấp đôi. Kết quả này khá sát với độ phức tạp `O(n)` của cả hai phép tra cứu. Dù vậy, một lần đo riêng lẻ chưa nói lên nhiều điều: tải máy và các yếu tố khác có thể làm thời gian dao động. Vì vậy mình đo lặp, rồi so sánh ở ba kích thước; nếu cần quyết định nâng cấp máy chủ thì vẫn nên chạy benchmark trên máy chủ với dữ liệu và tải gần thực tế.
